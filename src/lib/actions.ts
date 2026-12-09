@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
-import { mkdir, writeFile, unlink } from "fs/promises";
+import { mkdir, writeFile, unlink, copyFile } from "fs/promises";
 import { prisma } from "./db";
 import type { Prisma } from "@prisma/client";
 import { requireUser, createSession, destroySession, hashPassword, verifyPassword } from "./auth";
@@ -1056,6 +1056,81 @@ export async function deletePhoto(fd: FormData) {
   }
   await setFlash("Photo deleted");
   revalidateAll();
+}
+
+export interface PhotoSource {
+  id: string;
+  title: string;
+  status: "UNLISTED" | "LISTED" | "SOLD" | "LOST" | "DAMAGED";
+  sameProduct: boolean;
+  photoIds: string[];
+}
+
+/**
+ * Items whose photos can be copied to `itemId`: other units of the same product
+ * first, then (when `q` is given) any other item whose name matches. Only items
+ * that have photos are listed.
+ */
+export async function findPhotoSources(itemId: string, q: string): Promise<PhotoSource[]> {
+  const user = await requireUser();
+  const target = await prisma.item.findFirst({ where: { id: String(itemId), userId: user.id }, select: { id: true, productId: true } });
+  if (!target) return [];
+  const select = { id: true, title: true, status: true, photos: { select: { id: true }, orderBy: { order: "asc" as const } } };
+  const same = target.productId
+    ? await prisma.item.findMany({
+        where: { userId: user.id, productId: target.productId, id: { not: target.id }, photos: { some: {} } },
+        select,
+        orderBy: { createdAt: "desc" },
+        take: 20
+      })
+    : [];
+  const query = String(q ?? "").trim().slice(0, 100);
+  const others = query
+    ? await prisma.item.findMany({
+        where: { userId: user.id, id: { notIn: [target.id, ...same.map((i) => i.id)] }, title: { contains: query, mode: "insensitive" }, photos: { some: {} } },
+        select,
+        orderBy: { createdAt: "desc" },
+        take: 20
+      })
+    : [];
+  const out = (i: (typeof same)[number], sameProduct: boolean): PhotoSource => ({
+    id: i.id,
+    title: i.title,
+    status: i.status,
+    sameProduct,
+    photoIds: i.photos.map((p) => p.id)
+  });
+  return [...same.map((i) => out(i, true)), ...others.map((i) => out(i, false))];
+}
+
+/** Copy photos from other items onto `itemId`. Each copy is its own file, so
+ *  deleting it (or the original) later never affects the other. */
+export async function copyPhotos(itemId: string, photoIds: string[]): Promise<number> {
+  const user = await requireUser();
+  const target = await prisma.item.findFirst({ where: { id: String(itemId), userId: user.id }, select: { id: true } });
+  if (!target) throw new Error("Item not found");
+  const ids = [...new Set((Array.isArray(photoIds) ? photoIds : []).filter(isPhotoId))].slice(0, 100);
+  const found = await prisma.photo.findMany({ where: { id: { in: ids }, userId: user.id, itemId: { not: target.id } }, select: { id: true } });
+  const ok = new Set(found.map((p) => p.id));
+
+  await mkdir(UPLOAD_DIR, { recursive: true });
+  let order = await prisma.photo.count({ where: { itemId: target.id } });
+  let added = 0;
+  for (const srcId of ids.filter((id) => ok.has(id))) {
+    const photo = await prisma.photo.create({ data: { userId: user.id, itemId: target.id, order: order++ } });
+    try {
+      await copyFile(photoPath(srcId)!, photoPath(photo.id)!);
+      await copyFile(photoPath(srcId, true)!, photoPath(photo.id, true)!);
+      added++;
+    } catch {
+      // Source file missing (e.g. restored without its photos): drop the copy.
+      await prisma.photo.delete({ where: { id: photo.id } }).catch(() => {});
+      for (const thumb of [false, true]) await unlink(photoPath(photo.id, thumb)!).catch(() => {});
+    }
+  }
+  await setFlash(added > 0 ? `Copied ${added} photo${added === 1 ? "" : "s"}` : "Couldn't copy those photos");
+  revalidateAll();
+  return added;
 }
 
 // ─────────────── CSV import (additive) ───────────────

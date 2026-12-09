@@ -194,6 +194,10 @@ another product, so their sales history isn't split in two:
     single purchase what you paid. For an item from a lot, these details belong to the whole
     lot, so saving changes them for every item in it (the lot's cost stays on the lot page)
   - **Units of this product**: if you have more than one, pick which unit to view or edit
+  - **Copy photos from another item…** (under Photos): bought a duplicate? Reuse photos you've
+    already taken. Other units of the same product are listed first; search finds any other item
+    by name. Pick one, untick any photos you don't want, then **Copy**. Each copy is separate, so
+    deleting it later doesn't touch the original
 
 **Product families.** Some products are really the same thing in different versions: the US and
 Japan releases of an album, or the colours of a console. Their barcodes differ, so they stay separate

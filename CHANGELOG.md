@@ -7,6 +7,10 @@ Format: one `## <version> — <date>` heading per release (newest first), then
 `- **Title**: description` bullets. The newest heading is the app's version, so
 bump `package.json` to match when you add one.
 
+## 0.5.0 — 2026-12-09
+
+- **Copy photos from another item**: bought a duplicate? On the item page, under Photos, click **Copy photos from another item…**. Other units of the same product are listed first, or search any item by name. Untick any photos you don't want, then copy. The copies are separate, so deleting one later leaves the original alone.
+
 ## 0.4.0 — 2026-12-09
 
 - **Sidebar menu**: prefer the menu down the left side? Choose **Sidebar** under **Settings → Preferences → Menu layout**. Collapse it to a strip of icons with the button at the bottom; it stays the way you left it. Switch back to the top bar any time. Phones keep the top bar.

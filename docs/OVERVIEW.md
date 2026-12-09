@@ -76,7 +76,7 @@ sales add up to it, so there are no mystery totals.
 - View **by item** or **by product**. Items with the same barcode or name group together, so
   "times sold" stays accurate even if you named them slightly differently
 - Multi-select and bulk-edit
-- Each item gets its own page with photos and a **full profit breakdown**: sale price, each fee,
+- Each item gets its own page with photos (upload new ones, or copy them from a duplicate you already photographed) and a **full profit breakdown**: sale price, each fee,
   attached expenses, cost of goods, and net. Everything about the item can be edited there,
   including its purchase date, source, location and price paid (for an item from a lot, those
   apply to the whole lot)

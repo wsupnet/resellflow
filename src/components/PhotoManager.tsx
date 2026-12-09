@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { uploadPhotos, deletePhoto } from "@/lib/actions";
 import ConfirmButton from "@/components/ConfirmButton";
+import PhotoCopyDialog from "@/components/PhotoCopyDialog";
 
 export interface PhotoRef {
   id: string;
@@ -11,6 +12,7 @@ export interface PhotoRef {
 export default function PhotoManager({ itemId, photos }: { itemId: string; photos: PhotoRef[] }) {
   const [busy, setBusy] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
+  const [copying, setCopying] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -62,6 +64,10 @@ export default function PhotoManager({ itemId, photos }: { itemId: string; photo
         </button>
         <span className="text-xs text-slate-400">Phone: choose Camera to snap one.</span>
       </form>
+      <button type="button" onClick={() => setCopying(true)} className="mt-2 text-sm text-brand-600 hover:underline">
+        Copy photos from another item…
+      </button>
+      {copying && <PhotoCopyDialog itemId={itemId} onClose={() => setCopying(false)} />}
 
       {lightbox && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4" onClick={() => setLightbox(null)}>
