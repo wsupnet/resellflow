@@ -57,7 +57,7 @@ export default function WhatsNew({ kind, entries, version }: { kind: "welcome" |
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
                     <span>
                       {it.title && <span className="font-semibold text-slate-800">{it.title}. </span>}
-                      <span className="text-slate-600">{it.text}</span>
+                      <span className="text-slate-600"><Bold text={it.text} /></span>
                     </span>
                   </li>
                 ))}
@@ -72,5 +72,16 @@ export default function WhatsNew({ kind, entries, version }: { kind: "welcome" |
         </div>
       </div>
     </div>
+  );
+}
+
+/** Changelog text with its **bold** parts shown in bold (everything else stays plain text). */
+function Bold({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\*\*(.+?)\*\*/).map((part, i) =>
+        i % 2 ? <strong key={i} className="font-semibold text-slate-800">{part}</strong> : part
+      )}
+    </>
   );
 }
