@@ -18,13 +18,15 @@ export default function Sidebar({
   isAdmin,
   currency,
   showToggle = true,
-  initialCollapsed = false
+  initialCollapsed = false,
+  version
 }: {
   email: string;
   isAdmin: boolean;
   currency: "USD" | "JPY";
   showToggle?: boolean;
   initialCollapsed?: boolean;
+  version?: string;
 }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
@@ -86,6 +88,15 @@ export default function Sidebar({
             {email}
             {isAdmin ? " · admin" : ""}
           </div>
+        )}
+        {version && (
+          <Link
+            href="/settings/whats-new"
+            title="What's new"
+            className={clsx("block text-xs text-slate-400 hover:text-brand-600", collapsed ? "text-center" : "px-1")}
+          >
+            {collapsed ? `v${version}` : `What's new · v${version}`}
+          </Link>
         )}
         <form action="/api/auth/logout" method="post">
           <button

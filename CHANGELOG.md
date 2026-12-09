@@ -7,6 +7,11 @@ Format: one `## <version> — <date>` heading per release (newest first), then
 `- **Title**: description` bullets. The newest heading is the app's version, so
 bump `package.json` to match when you add one.
 
+## 0.7.0 — 2026-12-09
+
+- **Past updates in Settings**: **Settings → What's new** lists every version's changes as short titles, newest first. Click one to read more. The version you're running also shows at the bottom of the sidebar and in the top bar's **More** menu, and clicking it opens the list.
+- **No sideways scrolling on Inventory**: when the screen isn't wide enough for the add form and the list side by side (more often with the sidebar), the form folds into **+ Add inventory** above a full-width list, so every column fits without scrolling.
+
 ## 0.6.0 — 2026-12-09
 
 - **Copy photos to several items at once**: in **Inventory**, tick the items that need photos (plus the one that has them), then **Copy photos →** in the bar above the list. Pick which item and photos to copy, and every ticked item that has no photos gets them. Items that already have photos are left alone.

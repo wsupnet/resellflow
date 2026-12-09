@@ -25,7 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const side = settings?.navLayout === "side";
   const collapsed = (await cookies()).get("sidebar")?.value === "collapsed";
-  const navProps = { email: user.email, isAdmin: user.isAdmin, currency, showToggle: !prefs.single };
+  const navProps = { email: user.email, isAdmin: user.isAdmin, currency, showToggle: !prefs.single, version: appVersion() };
 
   const page = (
     <>

@@ -167,6 +167,7 @@ setting's explanation sits in a **?** tooltip beside it:
   (including photos)
 - **Account**: change your password, see every signed-in session (marked **This session** for yours)
   and sign any of them out, or sign out of all devices
+- **What's new**: every update's changes, newest first, as short titles you can click to read more
 - **Invites** (admin): registration is invite-only
 
 ---

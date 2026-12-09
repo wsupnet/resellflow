@@ -9,7 +9,7 @@ import { PRIMARY, MORE, isActive as activeFor, type NavItem } from "./navItems";
 
 // mobileOnly: the sidebar layout is on, so this bar only shows on phones (the
 // sidebar takes over from md up).
-export default function Nav({ email, isAdmin, currency, showToggle = true, mobileOnly = false }: { email: string; isAdmin: boolean; currency: "USD" | "JPY"; showToggle?: boolean; mobileOnly?: boolean }) {
+export default function Nav({ email, isAdmin, currency, showToggle = true, mobileOnly = false, version }: { email: string; isAdmin: boolean; currency: "USD" | "JPY"; showToggle?: boolean; mobileOnly?: boolean; version?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false); // mobile menu
   const [more, setMore] = useState(false); // desktop "More" dropdown
@@ -51,6 +51,15 @@ export default function Nav({ email, isAdmin, currency, showToggle = true, mobil
                       {l.label}
                     </Link>
                   ))}
+                  {version && (
+                    <Link
+                      href="/settings/whats-new"
+                      onClick={() => setMore(false)}
+                      className="mt-1 block border-t border-slate-100 px-3 pb-1 pt-2 text-xs text-slate-400 hover:text-brand-600"
+                    >
+                      What&apos;s new · v{version}
+                    </Link>
+                  )}
                 </div>
               </>
             )}
@@ -77,6 +86,11 @@ export default function Nav({ email, isAdmin, currency, showToggle = true, mobil
               {l.label}
             </Link>
           ))}
+          {version && (
+            <Link href="/settings/whats-new" onClick={() => setOpen(false)} className="col-span-2 px-3 py-1 text-xs text-slate-400">
+              What&apos;s new · v{version}
+            </Link>
+          )}
         </nav>
       )}
     </header>

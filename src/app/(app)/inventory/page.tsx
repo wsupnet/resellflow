@@ -266,6 +266,7 @@ export default async function InventoryPage(
   const viewParams = (v: string) => linkParams({ view: v });
 
   // Families: names for the product rows' family tag + the By family view.
+  const side = (await prisma.settings.findUnique({ where: { userId: user.id }, select: { navLayout: true } }))?.navLayout === "side";
   const allFamilies = await prisma.family.findMany({ where: { userId: user.id }, select: { id: true, name: true }, orderBy: { name: "asc" } });
   const familyName = new Map(allFamilies.map((f) => [f.id, f.name]));
   const [familyRows, suggestions] =
@@ -276,9 +277,12 @@ export default async function InventoryPage(
       <SubNav items={[{ href: "/inventory", label: "Items" }, { href: "/lots", label: "Lots" }]} />
       <h1 className="text-2xl font-bold">Inventory</h1>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+      {/* The add form sits beside the list only when both fit without the table
+          scrolling sideways; the sidebar takes ~14rem, so it needs a wider
+          screen. Narrower, the form folds away above a full-width list. */}
+      <div className={`grid grid-cols-1 gap-6 ${side ? "2xl:grid-cols-[380px_minmax(0,1fr)]" : "xl:grid-cols-[380px_minmax(0,1fr)]"}`}>
         <div>
-          <MobileCollapse label="+ Add inventory">
+          <MobileCollapse label="+ Add inventory" from={side ? "2xl" : "xl"}>
             <AddInventory rate={fx.rate} locations={locationNames} defaultCurrency={m.currency} />
           </MobileCollapse>
         </div>

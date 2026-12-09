@@ -33,8 +33,11 @@ Setting it up? See the [README](../README.md#quick-start) or [Hosting on a NAS](
    can invite other people. (If whoever set up the server put `ADMIN_EMAIL` / `ADMIN_PASSWORD`
    in `.env`, the admin already exists: sign in with those instead.)
 3. The first time you sign in, a short **Welcome** lists what the app can do. After each update
-   you'll see a **What's new** popup once, listing what changed. Close it with **Got it**. The
-   version you're running is shown at the bottom of **Settings → Account**.
+   you'll see a **What's new** popup once, listing what changed. Close it with **Got it**. To
+   look back at past updates any time, open **Settings → What's new**: every version, newest
+   first, as a list of short titles (click one to read more). The version you're running is shown
+   there, at the bottom of **Settings → Account**, and as **What's new · v…** at the bottom of
+   the sidebar or in the top bar's **More** menu.
 4. To change your password later: **Settings → Account**. Enter your current password, then
    the new one twice. Changing it signs out any other devices.
 
@@ -82,7 +85,9 @@ hover over or tap the **?** next to it.
    - **Menu layout**: **Top bar** (the default) or **Sidebar**, a menu down the left side. The
      sidebar's **Collapse** button at the bottom shrinks it to icons (hover one to see its name);
      click the arrow to open it again. Each browser remembers whether it's collapsed. Phones
-     always use the top bar's ☰ menu.
+     always use the top bar's ☰ menu. On Inventory, the add form sits beside the list only on
+     wide screens; on narrower ones it folds into **+ Add inventory** above the list, so nothing
+     needs scrolling sideways.
    - **Timezone**: filled in from your browser the first time you sign in; change it any time
      (**Use this device's** switches to the device you're on). It decides what "today" is when you
      leave a date blank, and where days, months and years start for the dashboard and reports. Dates

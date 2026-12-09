@@ -11,6 +11,7 @@ export const SETTINGS_SECTIONS = [
   { slug: "locations", label: "Locations" },
   { slug: "data", label: "Data" },
   { slug: "account", label: "Account" },
+  { slug: "whats-new", label: "What's new" },
   { slug: "invites", label: "Invites", adminOnly: true }
 ] as const;
 
