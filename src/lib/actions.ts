@@ -1062,8 +1062,26 @@ export interface PhotoSource {
   id: string;
   title: string;
   status: "UNLISTED" | "LISTED" | "SOLD" | "LOST" | "DAMAGED";
-  sameProduct: boolean;
+  // Listed above the search results: other units of the same product (item
+  // page), or the ticked items that have photos (inventory list).
+  pinned: boolean;
   photoIds: string[];
+}
+
+const photoSourceSelect = { id: true, title: true, status: true, photos: { select: { id: true }, orderBy: { order: "asc" as const } } };
+type PhotoSourceRow = { id: string; title: string; status: PhotoSource["status"]; photos: { id: string }[] };
+const toPhotoSource = (i: PhotoSourceRow, pinned: boolean): PhotoSource => ({ id: i.id, title: i.title, status: i.status, pinned, photoIds: i.photos.map((p) => p.id) });
+
+/** Items with photos whose name matches `q`, leaving out `exclude`. */
+async function searchPhotoSources(userId: string, q: string, exclude: string[]) {
+  const query = String(q ?? "").trim().slice(0, 100);
+  if (!query) return [];
+  return prisma.item.findMany({
+    where: { userId, id: { notIn: exclude }, title: { contains: query, mode: "insensitive" }, photos: { some: {} } },
+    select: photoSourceSelect,
+    orderBy: { createdAt: "desc" },
+    take: 20
+  });
 }
 
 /**
@@ -1075,49 +1093,42 @@ export async function findPhotoSources(itemId: string, q: string): Promise<Photo
   const user = await requireUser();
   const target = await prisma.item.findFirst({ where: { id: String(itemId), userId: user.id }, select: { id: true, productId: true } });
   if (!target) return [];
-  const select = { id: true, title: true, status: true, photos: { select: { id: true }, orderBy: { order: "asc" as const } } };
   const same = target.productId
     ? await prisma.item.findMany({
         where: { userId: user.id, productId: target.productId, id: { not: target.id }, photos: { some: {} } },
-        select,
+        select: photoSourceSelect,
         orderBy: { createdAt: "desc" },
         take: 20
       })
     : [];
-  const query = String(q ?? "").trim().slice(0, 100);
-  const others = query
-    ? await prisma.item.findMany({
-        where: { userId: user.id, id: { notIn: [target.id, ...same.map((i) => i.id)] }, title: { contains: query, mode: "insensitive" }, photos: { some: {} } },
-        select,
-        orderBy: { createdAt: "desc" },
-        take: 20
-      })
-    : [];
-  const out = (i: (typeof same)[number], sameProduct: boolean): PhotoSource => ({
-    id: i.id,
-    title: i.title,
-    status: i.status,
-    sameProduct,
-    photoIds: i.photos.map((p) => p.id)
-  });
-  return [...same.map((i) => out(i, true)), ...others.map((i) => out(i, false))];
+  const others = await searchPhotoSources(user.id, q, [target.id, ...same.map((i) => i.id)]);
+  return [...same.map((i) => toPhotoSource(i, true)), ...others.map((i) => toPhotoSource(i, false))];
 }
 
-/** Copy photos from other items onto `itemId`. Each copy is its own file, so
- *  deleting it (or the original) later never affects the other. */
-export async function copyPhotos(itemId: string, photoIds: string[]): Promise<number> {
+/**
+ * Inventory list version: the ticked items that have photos first, then (when
+ * `q` is given) any other item whose name matches.
+ */
+export async function findBulkPhotoSources(itemIds: string[], q: string): Promise<PhotoSource[]> {
   const user = await requireUser();
-  const target = await prisma.item.findFirst({ where: { id: String(itemId), userId: user.id }, select: { id: true } });
-  if (!target) throw new Error("Item not found");
-  const ids = [...new Set((Array.isArray(photoIds) ? photoIds : []).filter(isPhotoId))].slice(0, 100);
-  const found = await prisma.photo.findMany({ where: { id: { in: ids }, userId: user.id, itemId: { not: target.id } }, select: { id: true } });
-  const ok = new Set(found.map((p) => p.id));
+  const ids = (Array.isArray(itemIds) ? itemIds : []).map(String).slice(0, 1000);
+  const ticked = await prisma.item.findMany({
+    where: { userId: user.id, id: { in: ids }, photos: { some: {} } },
+    select: photoSourceSelect,
+    orderBy: { createdAt: "desc" }
+  });
+  const others = await searchPhotoSources(user.id, q, ids);
+  return [...ticked.map((i) => toPhotoSource(i, true)), ...others.map((i) => toPhotoSource(i, false))];
+}
 
+/** Copy the user's photos `srcIds` (already checked) onto `targetId`, after its
+ *  existing photos. Returns how many were copied. */
+async function copyPhotoFiles(userId: string, targetId: string, srcIds: string[]): Promise<number> {
   await mkdir(UPLOAD_DIR, { recursive: true });
-  let order = await prisma.photo.count({ where: { itemId: target.id } });
+  let order = await prisma.photo.count({ where: { itemId: targetId } });
   let added = 0;
-  for (const srcId of ids.filter((id) => ok.has(id))) {
-    const photo = await prisma.photo.create({ data: { userId: user.id, itemId: target.id, order: order++ } });
+  for (const srcId of srcIds) {
+    const photo = await prisma.photo.create({ data: { userId, itemId: targetId, order: order++ } });
     try {
       await copyFile(photoPath(srcId)!, photoPath(photo.id)!);
       await copyFile(photoPath(srcId, true)!, photoPath(photo.id, true)!);
@@ -1128,9 +1139,53 @@ export async function copyPhotos(itemId: string, photoIds: string[]): Promise<nu
       for (const thumb of [false, true]) await unlink(photoPath(photo.id, thumb)!).catch(() => {});
     }
   }
+  return added;
+}
+
+/** The requested photo ids that are valid and belong to the user, in the order given. */
+async function ownedPhotoIds(userId: string, photoIds: string[]): Promise<string[]> {
+  const ids = [...new Set((Array.isArray(photoIds) ? photoIds : []).filter(isPhotoId))].slice(0, 100);
+  const found = await prisma.photo.findMany({ where: { id: { in: ids }, userId }, select: { id: true } });
+  const ok = new Set(found.map((p) => p.id));
+  return ids.filter((id) => ok.has(id));
+}
+
+/** Copy photos from other items onto `itemId`. Each copy is its own file, so
+ *  deleting it (or the original) later never affects the other. */
+export async function copyPhotos(itemId: string, photoIds: string[]): Promise<number> {
+  const user = await requireUser();
+  const target = await prisma.item.findFirst({ where: { id: String(itemId), userId: user.id }, select: { id: true } });
+  if (!target) throw new Error("Item not found");
+  const own = new Set((await prisma.photo.findMany({ where: { itemId: target.id }, select: { id: true } })).map((p) => p.id));
+  const src = (await ownedPhotoIds(user.id, photoIds)).filter((id) => !own.has(id));
+  const added = await copyPhotoFiles(user.id, target.id, src);
   await setFlash(added > 0 ? `Copied ${added} photo${added === 1 ? "" : "s"}` : "Couldn't copy those photos");
   revalidateAll();
   return added;
+}
+
+/**
+ * Inventory list: copy the chosen photos onto every ticked item that has no
+ * photos yet. Ticked items that already have photos are left alone.
+ */
+export async function copyPhotosToItems(itemIds: string[], photoIds: string[]): Promise<{ items: number; skipped: number }> {
+  const user = await requireUser();
+  const ids = [...new Set((Array.isArray(itemIds) ? itemIds : []).map(String))].slice(0, 1000);
+  const targets = await prisma.item.findMany({ where: { userId: user.id, id: { in: ids } }, select: { id: true, _count: { select: { photos: true } } } });
+  const empty = targets.filter((t) => t._count.photos === 0);
+  const src = await ownedPhotoIds(user.id, photoIds);
+  let items = 0;
+  if (src.length) {
+    for (const t of empty) if ((await copyPhotoFiles(user.id, t.id, src)) > 0) items++;
+  }
+  const skipped = targets.length - empty.length;
+  await setFlash(
+    items > 0
+      ? `Copied photos to ${items} item${items === 1 ? "" : "s"}${skipped ? ` (${skipped} already had photos)` : ""}`
+      : "No photos were copied"
+  );
+  revalidateAll();
+  return { items, skipped };
 }
 
 // ─────────────── CSV import (additive) ───────────────

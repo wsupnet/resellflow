@@ -187,6 +187,10 @@ another product, so their sales history isn't split in two:
 - **Search** by name or SKU
 - **Edit** on any row: change status, category, condition, barcode, estimated value, cost override or notes
 - **Bulk edit**: tick several rows and change them all at once
+- **Copy photos →** (in the bulk bar, when a ticked item has no photos): tick a duplicate that has
+  photos together with the ones that don't, click **Copy photos →**, pick the item to copy from
+  (ticked items with photos are listed first; search finds any other), untick any photos you
+  don't want, then copy. Only ticked items with **no photos** get them; the rest are skipped
 - **Item page**: click an item's name to add **photos**, see its full **profit breakdown**, and edit
   everything about it:
   - **Item details**: the same fields as the row editor

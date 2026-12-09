@@ -7,6 +7,7 @@ import { type MoneyCtx } from "@/lib/format";
 import { SortableTh } from "@/components/TableControls";
 import ItemRow, { type ItemRowData } from "@/components/ItemRow";
 import MergeDialog, { type MergeProduct } from "@/components/MergeDialog";
+import PhotoCopyDialog from "@/components/PhotoCopyDialog";
 
 /**
  * Inventory item table with multi-select. Selecting rows reveals a bulk bar to
@@ -15,6 +16,7 @@ import MergeDialog, { type MergeProduct } from "@/components/MergeDialog";
 export default function ItemTable({ rows, rate, locations = [], m }: { rows: ItemRowData[]; rate: number; locations?: string[]; m: MoneyCtx }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [merging, setMerging] = useState(false);
+  const [copyingPhotos, setCopyingPhotos] = useState(false);
 
   // Distinct products behind the current selection — merge needs 2+.
   const mergeProductsList: MergeProduct[] = (() => {
@@ -41,6 +43,8 @@ export default function ItemTable({ rows, rate, locations = [], m }: { rows: Ite
     setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)));
 
   const ids = [...selected];
+  // Photo copy goes to ticked items that have no photos yet.
+  const receivers = rows.filter((r) => selected.has(r.id) && r.photoCount === 0).length;
 
   return (
     <div className="space-y-2">
@@ -92,6 +96,11 @@ export default function ItemTable({ rows, rate, locations = [], m }: { rows: Ite
               Merge {mergeProductsList.length} →
             </button>
           )}
+          {receivers > 0 && (
+            <button type="button" onClick={() => setCopyingPhotos(true)} className="btn-ghost py-1.5" title="Copy photos to the ticked items that have none">
+              Copy photos →
+            </button>
+          )}
           <button type="button" onClick={() => setSelected(new Set())} className="btn-ghost py-1.5">
             Clear
           </button>
@@ -104,6 +113,14 @@ export default function ItemTable({ rows, rate, locations = [], m }: { rows: Ite
           m={m}
           onClose={() => setMerging(false)}
           onMerged={() => setSelected(new Set())}
+        />
+      )}
+
+      {copyingPhotos && (
+        <PhotoCopyDialog
+          bulk={{ itemIds: ids, receivers, skipped: ids.length - receivers }}
+          onClose={() => setCopyingPhotos(false)}
+          onDone={() => setSelected(new Set())}
         />
       )}
 

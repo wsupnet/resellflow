@@ -276,7 +276,7 @@ export default async function InventoryPage(
       <SubNav items={[{ href: "/inventory", label: "Items" }, { href: "/lots", label: "Lots" }]} />
       <h1 className="text-2xl font-bold">Inventory</h1>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[380px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div>
           <MobileCollapse label="+ Add inventory">
             <AddInventory rate={fx.rate} locations={locationNames} defaultCurrency={m.currency} />

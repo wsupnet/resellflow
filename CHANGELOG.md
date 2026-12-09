@@ -7,6 +7,11 @@ Format: one `## <version> — <date>` heading per release (newest first), then
 `- **Title**: description` bullets. The newest heading is the app's version, so
 bump `package.json` to match when you add one.
 
+## 0.6.0 — 2026-12-09
+
+- **Copy photos to several items at once**: in **Inventory**, tick the items that need photos (plus the one that has them), then **Copy photos →** in the bar above the list. Pick which item and photos to copy, and every ticked item that has no photos gets them. Items that already have photos are left alone.
+- **Inventory list fits the window**: on mid-size screens the items list no longer pushes the page wider than the window; the table scrolls sideways inside its box instead.
+
 ## 0.5.0 — 2026-12-09
 
 - **Copy photos from another item**: bought a duplicate? On the item page, under Photos, click **Copy photos from another item…**. Other units of the same product are listed first, or search any item by name. Untick any photos you don't want, then copy. The copies are separate, so deleting one later leaves the original alone.

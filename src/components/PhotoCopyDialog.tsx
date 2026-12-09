@@ -3,26 +3,41 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { findPhotoSources, copyPhotos, type PhotoSource } from "@/lib/actions";
+import { findPhotoSources, findBulkPhotoSources, copyPhotos, copyPhotosToItems, type PhotoSource } from "@/lib/actions";
 import { StatusPill } from "@/components/ui";
 
 /**
- * "Copy from another item": pick an item (other units of the same product are
- * listed first; search finds any other), then tick which of its photos to copy.
+ * Copy photos from another item: pick an item, then tick which of its photos to
+ * copy. Two uses:
+ *  - item page (`itemId`): other units of the same product are listed first;
+ *  - inventory list (`bulk`): the ticked items with photos are listed first, and
+ *    the photos go to every ticked item that has none (`receivers` of them).
+ * In both, search finds any other item.
  */
-export default function PhotoCopyDialog({ itemId, onClose }: { itemId: string; onClose: () => void }) {
+export default function PhotoCopyDialog({
+  itemId,
+  bulk,
+  onClose,
+  onDone
+}: {
+  itemId?: string;
+  bulk?: { itemIds: string[]; receivers: number; skipped: number };
+  onClose: () => void;
+  onDone?: () => void;
+}) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [sources, setSources] = useState<PhotoSource[] | null>(null);
   const [source, setSource] = useState<PhotoSource | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
+  const bulkKey = bulk?.itemIds.join(",") ?? "";
 
   // Look up sources as the search changes (debounced; ignores stale answers).
   useEffect(() => {
     let live = true;
     const t = setTimeout(() => {
-      findPhotoSources(itemId, q)
+      (bulk ? findBulkPhotoSources(bulk.itemIds, q) : findPhotoSources(itemId ?? "", q))
         .then((r) => live && setSources(r))
         .catch(() => live && setSources([]));
     }, q ? 250 : 0);
@@ -30,7 +45,7 @@ export default function PhotoCopyDialog({ itemId, onClose }: { itemId: string; o
       live = false;
       clearTimeout(t);
     };
-  }, [itemId, q]);
+  }, [itemId, bulkKey, q]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -57,16 +72,22 @@ export default function PhotoCopyDialog({ itemId, onClose }: { itemId: string; o
     setBusy(true);
     try {
       // Keep the source's photo order.
-      await copyPhotos(itemId, source.photoIds.filter((id) => picked.has(id)));
+      const ids = source.photoIds.filter((id) => picked.has(id));
+      if (bulk) await copyPhotosToItems(bulk.itemIds, ids);
+      else await copyPhotos(itemId ?? "", ids);
       router.refresh();
+      onDone?.();
       onClose();
     } finally {
       setBusy(false);
     }
   }
 
-  const same = sources?.filter((s) => s.sameProduct) ?? [];
-  const others = sources?.filter((s) => !s.sameProduct) ?? [];
+  const pinned = sources?.filter((s) => s.pinned) ?? [];
+  const others = sources?.filter((s) => !s.pinned) ?? [];
+  const n = picked.size;
+  const photosLabel = `${n} photo${n === 1 ? "" : "s"}`;
+  const copyLabel = bulk ? `Copy ${photosLabel} to ${bulk.receivers} item${bulk.receivers === 1 ? "" : "s"}` : `Copy ${photosLabel}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
@@ -79,13 +100,19 @@ export default function PhotoCopyDialog({ itemId, onClose }: { itemId: string; o
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
           <h2 id="photo-copy-title" className="font-semibold">
-            {source ? "Choose photos to copy" : "Copy photos from another item"}
+            {source ? "Choose photos to copy" : bulk ? "Copy photos to items without photos" : "Copy photos from another item"}
           </h2>
           <button type="button" onClick={onClose} className="btn-ghost px-2 py-1 text-sm" aria-label="Close">✕</button>
         </div>
 
         {!source ? (
           <div className="flex min-h-0 flex-1 flex-col">
+            {bulk && (
+              <p className="px-4 pt-3 text-sm text-slate-600">
+                {bulk.receivers} of the ticked items {bulk.receivers === 1 ? "has" : "have"} no photos and will get the copies.
+                {bulk.skipped > 0 && ` ${bulk.skipped} already ${bulk.skipped === 1 ? "has" : "have"} photos and will be skipped.`} Pick the item to copy from:
+              </p>
+            )}
             <div className="px-4 pt-3">
               <input
                 autoFocus
@@ -101,11 +128,15 @@ export default function PhotoCopyDialog({ itemId, onClose }: { itemId: string; o
                 <p className="text-sm text-slate-500">Loading…</p>
               ) : (
                 <>
-                  {same.length > 0 && <SourceList title="Other units of this product" items={same} onPick={choose} />}
+                  {pinned.length > 0 && <SourceList title={bulk ? "Ticked items with photos" : "Other units of this product"} items={pinned} onPick={choose} />}
                   {others.length > 0 && <SourceList title="Search results" items={others} onPick={choose} />}
-                  {same.length === 0 && others.length === 0 && (
+                  {pinned.length === 0 && others.length === 0 && (
                     <p className="text-sm text-slate-500">
-                      {q.trim() ? "No items with photos match that name." : "No other units of this product have photos. Search for an item by name."}
+                      {q.trim()
+                        ? "No items with photos match that name."
+                        : bulk
+                          ? "None of the ticked items have photos. Search for an item by name."
+                          : "No other units of this product have photos. Search for an item by name."}
                     </p>
                   )}
                 </>
@@ -146,8 +177,8 @@ export default function PhotoCopyDialog({ itemId, onClose }: { itemId: string; o
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-slate-200 px-4 py-3">
               <button type="button" onClick={() => setSource(null)} className="btn-ghost py-1.5 text-sm">← Back</button>
-              <button type="button" onClick={copy} disabled={busy || picked.size === 0} className="btn-primary py-1.5 text-sm">
-                {busy ? "Copying…" : `Copy ${picked.size} photo${picked.size === 1 ? "" : "s"}`}
+              <button type="button" onClick={copy} disabled={busy || n === 0} className="btn-primary py-1.5 text-sm">
+                {busy ? "Copying…" : copyLabel}
               </button>
             </div>
           </div>
