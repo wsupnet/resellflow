@@ -5,37 +5,22 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
 import CurrencyToggle from "./CurrencyToggle";
+import { PRIMARY, MORE, isActive as activeFor, type NavItem } from "./navItems";
 
-type NavItem = { href: string; label: string; match?: string[] };
-
-// Most-used, day-to-day destinations live in the top bar.
-const PRIMARY: NavItem[] = [
-  { href: "/", label: "Dashboard" },
-  { href: "/inventory", label: "Inventory", match: ["/inventory", "/lots"] },
-  { href: "/sales", label: "Sales" },
-  { href: "/reports", label: "Analytics", match: ["/reports", "/insights", "/trends"] }
-];
-
-// Less-frequent destinations tuck under a "More" menu (and Locations lives under Settings).
-const MORE: NavItem[] = [
-  { href: "/deal-checker", label: "Deal Checker" },
-  { href: "/ledger", label: "Ledger" },
-  { href: "/settings", label: "Settings", match: ["/settings", "/locations"] }
-];
-
-export default function Nav({ email, isAdmin, currency, showToggle = true }: { email: string; isAdmin: boolean; currency: "USD" | "JPY"; showToggle?: boolean }) {
+// mobileOnly: the sidebar layout is on, so this bar only shows on phones (the
+// sidebar takes over from md up).
+export default function Nav({ email, isAdmin, currency, showToggle = true, mobileOnly = false }: { email: string; isAdmin: boolean; currency: "USD" | "JPY"; showToggle?: boolean; mobileOnly?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false); // mobile menu
   const [more, setMore] = useState(false); // desktop "More" dropdown
 
-  const isActive = (item: NavItem) =>
-    (item.match ?? [item.href]).some((p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(p + "/")));
+  const isActive = (item: NavItem) => activeFor(item, pathname);
 
   const linkClass = (active: boolean) =>
     clsx("rounded-lg px-3 py-1.5 text-sm font-medium", active ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-100");
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className={clsx("sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur", mobileOnly && "md:hidden")}>
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="text-lg font-bold text-brand-700">ResellFlow</Link>
 

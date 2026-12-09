@@ -7,6 +7,11 @@ Format: one `## <version> — <date>` heading per release (newest first), then
 `- **Title**: description` bullets. The newest heading is the app's version, so
 bump `package.json` to match when you add one.
 
+## 0.4.0 — 2026-12-09
+
+- **Sidebar menu**: prefer the menu down the left side? Choose **Sidebar** under **Settings → Preferences → Menu layout**. Collapse it to a strip of icons with the button at the bottom; it stays the way you left it. Switch back to the top bar any time. Phones keep the top bar.
+- **Bold text in What's new**: words meant to be bold in this popup (like menu names) now show in bold instead of with stray asterisks around them.
+
 ## 0.3.1 — 2026-11-17
 
 - **Tidier By product list**: a product's family now shows as a small line under its name instead of a large badge, and the Rename button is a small pencil icon.

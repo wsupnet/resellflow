@@ -1323,7 +1323,8 @@ const DEFAULT_SETTINGS = {
   singleCurrency: false,
   fxLive: false,
   fxManualRate: 150,
-  theme: "light"
+  theme: "light",
+  navLayout: "top"
 };
 
 function hasDefaultSettings(s: Record<string, unknown>): boolean {
@@ -1347,7 +1348,8 @@ function settingsFromBackup(s: any): typeof DEFAULT_SETTINGS {
     singleCurrency: s.singleCurrency === true,
     fxLive: s.fxLive === true,
     fxManualRate: typeof s.fxManualRate === "number" && Number.isFinite(s.fxManualRate) && s.fxManualRate > 0 ? s.fxManualRate : D.fxManualRate,
-    theme: ["light", "cream", "dark", "system"].includes(s.theme) ? s.theme : D.theme
+    theme: ["light", "cream", "dark", "system"].includes(s.theme) ? s.theme : D.theme,
+    navLayout: s.navLayout === "side" ? "side" : D.navLayout
   };
 }
 
@@ -1524,6 +1526,7 @@ export async function updateSettings(fd: FormData) {
     data.theme = theme;
     // The root layout renders the theme from this cookie (no flash of wrong theme).
     (await cookies()).set("theme", theme, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    data.navLayout = str(fd.get("navLayout")) === "side" ? "side" : "top";
     // Only touched when the form sends a valid zone; otherwise the saved one stays.
     if (isValidTz(str(fd.get("timezone")))) data.timezone = str(fd.get("timezone"));
   } else if (section === "privacy") {

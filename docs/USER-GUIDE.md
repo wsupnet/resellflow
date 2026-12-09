@@ -79,6 +79,10 @@ hover over or tap the **?** next to it.
      it's off, nothing is sent anywhere.
 3. **Preferences**, then **Save preferences**:
    - **Theme**: Light, Off-white, Dark, or follow your device
+   - **Menu layout**: **Top bar** (the default) or **Sidebar**, a menu down the left side. The
+     sidebar's **Collapse** button at the bottom shrinks it to icons (hover one to see its name);
+     click the arrow to open it again. Each browser remembers whether it's collapsed. Phones
+     always use the top bar's ☰ menu.
    - **Timezone**: filled in from your browser the first time you sign in; change it any time
      (**Use this device's** switches to the device you're on). It decides what "today" is when you
      leave a date blank, and where days, months and years start for the dashboard and reports. Dates
@@ -256,7 +260,7 @@ never changes a sale's total, only how it's divided between the items.
 For business costs that aren't the purchase price of an item: supplies, shipping materials,
 subscriptions, mileage, import fees, customs, a partner's commission.
 
-1. Go to **Ledger** (from **More** in the top bar).
+1. Go to **Ledger** (from **More** in the top bar, or in the sidebar).
 2. Under **Add expense**:
    - **Category**: Commission, Import Fee, Customs/Duty, Supplies, Shipping, Subscription, Mileage or Other
    - **Date**

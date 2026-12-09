@@ -159,7 +159,7 @@ setting's explanation sits in a **?** tooltip beside it:
 - **Selling fees**: eBay, Mercari, ad and default shipping rates (past sales keep the rates they were recorded with)
 - **Currency**: USD or yen as your primary currency, the other one as an optional second (or turn it off),
   today's or historical exchange rate (your own rate, or fetched automatically if you opt in)
-- **Preferences**: light/dark/off-white theme, and your timezone
+- **Preferences**: light/dark/off-white theme, menu layout (top bar or a collapsible left sidebar), and your timezone
 - **Barcodes & privacy**: online barcode lookup, plus a list of everything that can leave your
   server (off until you switch it on)
 - **Locations**: the places you source from

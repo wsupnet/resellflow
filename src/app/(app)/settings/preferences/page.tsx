@@ -24,6 +24,13 @@ export default async function PreferencesSettings() {
             <option value="system">System — follow my device</option>
           </select>
         </div>
+        <div>
+          <label className="label">Menu layout</label>
+          <select name="navLayout" defaultValue={settings.navLayout} className="input">
+            <option value="top">Top bar (default)</option>
+            <option value="side">Sidebar (left)</option>
+          </select>
+        </div>
         <TimezoneField value={isValidTz(settings.timezone) ? settings.timezone : null} zones={allTimezones()} />
         <div className="lg:col-span-2">
           <button className="btn-primary">Save preferences</button>
