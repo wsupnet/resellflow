@@ -28,7 +28,7 @@ export const dynamic = "force-dynamic";
 
 export default async function InventoryPage(
   props: {
-    searchParams: Promise<{ status?: string; q?: string; source?: string; type?: string; sort?: string; dir?: string; view?: string; missing?: string; location?: string; age?: string; category?: string; condition?: string; result?: string; roi?: string; page?: string; per?: string }>;
+    searchParams: Promise<{ status?: string; q?: string; text?: string; match?: string; source?: string; type?: string; sort?: string; dir?: string; view?: string; missing?: string; location?: string; age?: string; category?: string; condition?: string; result?: string; roi?: string; page?: string; per?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -63,6 +63,10 @@ export default async function InventoryPage(
   const now = Date.now();
   const daysUnsold = (purchasedAt: Date) => Math.floor((now - +purchasedAt) / 86400000);
   const q = (searchParams.q ?? "").toLowerCase();
+  // Text filter: comma-separated terms, matching if ANY term does. `match` is
+  // "starts" | "not" | anything else = contains.
+  const textMatch = searchParams.match ?? "";
+  const textTerms = (searchParams.text ?? "").toLowerCase().split(",").map((t) => t.trim()).filter(Boolean);
   const sources = [...new Set(bundle.purchases.map((p) => p.source))].sort();
 
   // Base set: every (purchase, item) pair matching type/source/location/category/
@@ -80,14 +84,13 @@ export default async function InventoryPage(
     for (const i of p.items) {
       if (categoryFilter && i.product?.category !== categoryFilter) continue;
       if (conditionFilter && i.condition !== conditionFilter) continue;
-      if (
-        q &&
-        !i.title.toLowerCase().includes(q) &&
-        !p.title.toLowerCase().includes(q) &&
-        !i.product?.name?.toLowerCase().includes(q) &&
-        !i.product?.sku?.toLowerCase().includes(q)
-      )
-        continue;
+      // Search and the text filter look at the same names and SKU.
+      const texts = [i.title, p.title, i.product?.name, i.product?.sku].map((s) => s?.toLowerCase() ?? "");
+      if (q && !texts.some((s) => s.includes(q))) continue;
+      if (textTerms.length) {
+        const hit = textTerms.some((t) => texts.some((s) => (textMatch === "starts" ? s.startsWith(t) : s.includes(t))));
+        if (hit === (textMatch === "not")) continue;
+      }
       base.push({ p, i });
     }
   }

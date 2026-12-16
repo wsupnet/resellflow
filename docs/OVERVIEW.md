@@ -72,7 +72,8 @@ sales add up to it, so there are no mystery totals.
 
 - **Add a single item or a lot.** Lots can be built one item at a time by scanning barcodes,
   or by pasting a list of names.
-- Filter by status (unlisted, listed, sold, lost/damaged) and by category, condition, location and more
+- Filter by status (unlisted, listed, sold, lost/damaged) and by category, condition, location and more,
+  or by text (contains, starts with, does not contain)
 - View **by item** or **by product**. Items with the same barcode or name group together, so
   "times sold" stays accurate even if you named them slightly differently
 - Multi-select and bulk-edit

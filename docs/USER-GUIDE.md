@@ -183,7 +183,10 @@ another product, so their sales history isn't split in two:
 **Inventory → Items** lists everything you own or have sold.
 
 - **Filter by status:** All · In stock · Unlisted · Listed · Sold · Lost/damaged
-- **Filters** button: narrow by category, condition, location, missing info, and more
+- **Filters** button: narrow by category, condition, location, missing info, and more.
+  The **Text** filter checks names, lot names and SKUs: choose **Contains**, **Starts with** or
+  **Does not contain**. Separate several with commas (`japan, sealed`) to match any of them;
+  with **Does not contain**, items with either one are hidden
 - **By item / By product**: see each copy separately, or grouped by product with stock counts.
   Click a product to open its page, which lists every unit you've had of it (purchase date,
   where it came from, cost, sale) with an **Edit** link for each one. The pencil next to a

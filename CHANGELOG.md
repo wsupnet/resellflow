@@ -7,6 +7,10 @@ Format: one `## <version> — <date>` heading per release (newest first), then
 `- **Title**: description` bullets. The newest heading is the app's version, so
 bump `package.json` to match when you add one.
 
+## 0.8.0 — 2026-12-16
+
+- **Filter by text**: **Inventory → Filters** has a new **Text** filter. Choose **Contains**, **Starts with** or **Does not contain**, then type the text to look for in names, lot names and SKUs. Separate several with commas: "japan, sealed" with **Does not contain** hides items with either one. Works in By item and By product, and together with search and the other filters.
+
 ## 0.7.0 — 2026-12-09
 
 - **Past updates in Settings**: **Settings → What's new** lists every version's changes as short titles, newest first. Click one to read more. The version you're running also shows at the bottom of the sidebar and in the top bar's **More** menu, and clicking it opens the list.

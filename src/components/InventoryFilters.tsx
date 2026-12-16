@@ -5,11 +5,19 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CATEGORIES, ALL_CONDITIONS, conditionsFor, tracksCondition } from "@/lib/catalog";
 
 type Opt = { value: string; label: string };
-type Field = { param: string; label: string; any: string; options: Opt[]; itemsOnly?: boolean };
+// `text` makes it a free-text box (with `any` as the placeholder) instead of a dropdown.
+type Field = { param: string; label: string; any: string; options: Opt[]; itemsOnly?: boolean; text?: boolean };
 
 // URL params this panel owns. Everything else (q, view, status, sort, dir, per)
 // passes through untouched when filters are applied or cleared.
-const KEYS = ["type", "source", "location", "category", "condition", "missing", "age", "result", "roi"] as const;
+const KEYS = ["text", "match", "type", "source", "location", "category", "condition", "missing", "age", "result", "roi"] as const;
+
+// How the Text filter matches. "Contains" is the default, so it stays out of the URL.
+const MATCHES: Opt[] = [
+  { value: "", label: "Contains" },
+  { value: "starts", label: "Starts with" },
+  { value: "not", label: "Does not contain" }
+];
 
 /**
  * "Filters (N)" button + removable chips for what's applied + a drawer that
@@ -57,6 +65,11 @@ export default function InventoryFilters({
   const conditionOpts = cat ? (tracksCondition(cat) ? conditionsFor(cat) : []) : ALL_CONDITIONS;
 
   const groups: { title: string; note?: string; fields: Field[] }[] = [
+    {
+      title: "Text",
+      note: "Checks the name, lot name and SKU. Separate several with commas to match any of them.",
+      fields: [{ param: "text", label: "Text", any: "e.g. japan, sealed", options: [], text: true }]
+    },
     {
       title: "Product",
       fields: [
@@ -117,6 +130,7 @@ export default function InventoryFilters({
     .map((f) => {
       const v = sp.get(f.param);
       if (!v) return null;
+      if (f.text) return { param: f.param, text: `${(MATCHES.find((o) => o.value === sp.get("match")) ?? MATCHES[0]).label}: ${v}` };
       // Label lookup ignores the draft-driven condition list so a chip never goes blank.
       const opts = f.param === "condition" ? ALL_CONDITIONS.map((c) => ({ value: c, label: c })) : f.options;
       return { param: f.param, text: `${f.label}: ${opts.find((o) => o.value === v)?.label ?? v}` };
@@ -126,9 +140,11 @@ export default function InventoryFilters({
   function push(next: Record<string, string>) {
     const p = new URLSearchParams(sp.toString());
     for (const k of KEYS) {
-      if (next[k]) p.set(k, next[k]);
+      const v = next[k]?.trim();
+      if (v) p.set(k, v);
       else p.delete(k);
     }
+    if (!p.has("text")) p.delete("match"); // a match type means nothing without text
     p.delete("page"); // new filters restart pagination
     router.push(`${pathname}?${p.toString()}`, { scroll: false });
   }
@@ -145,7 +161,12 @@ export default function InventoryFilters({
     });
   }
 
-  const draftCount = fields.filter((f) => draft[f.param]).length;
+  function apply() {
+    push(draft);
+    setOpen(false);
+  }
+
+  const draftCount = fields.filter((f) => draft[f.param]?.trim()).length;
 
   return (
     <>
@@ -200,6 +221,30 @@ export default function InventoryFilters({
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{g.title}</h3>
                 <div className="space-y-3">
                   {gf.map((f) => {
+                    if (f.text)
+                      return (
+                        <div key={f.param} className="space-y-2">
+                          <select
+                            value={draft.match ?? ""}
+                            onChange={(e) => setField("match", e.target.value)}
+                            aria-label="How to match the text"
+                            className="input"
+                          >
+                            {MATCHES.map((o) => (
+                              <option key={o.value} value={o.value}>{o.label}</option>
+                            ))}
+                          </select>
+                          <input
+                            type="text"
+                            value={draft[f.param] ?? ""}
+                            onChange={(e) => setField(f.param, e.target.value)}
+                            onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && apply()}
+                            placeholder={f.any}
+                            aria-label={f.label}
+                            className="input"
+                          />
+                        </div>
+                      );
                     const disabled = f.param === "condition" && f.options.length === 0;
                     return (
                       <label key={f.param} className="block">
@@ -232,10 +277,7 @@ export default function InventoryFilters({
           <button
             type="button"
             className="btn-primary flex-[2]"
-            onClick={() => {
-              push(draft);
-              setOpen(false);
-            }}
+            onClick={apply}
           >
             Apply{draftCount ? ` (${draftCount})` : ""}
           </button>
