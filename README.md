@@ -215,8 +215,8 @@ forwarding a port on your router — the app isn't meant to face the open intern
   at least 12 characters and stored as bcrypt hashes. The no-invite setup page
   only works while the install has no accounts at all.
 - Each user's records, photos and exports are only ever served to that user.
-  Backup restores only touch the restoring user's own records and photos, are
-  size-limited, and only accept photos in the app's own format.
+  Backup restores need a signed-in account, only touch that user's own records
+  and photos, are size-limited (10 GB), and only accept photos in the app's own format.
 - CSV exports neutralise spreadsheet formulas (`=`, `+`, `-`, `@`).
 - Security headers block framing, content sniffing, and cross-site form posts
   to sign-in, sign-up and sign-out.
@@ -244,7 +244,7 @@ To let someone run their **own** copy instead, hand them this repo — the same
 
 Use **Settings → Data → Import CSV** to bulk-import inventory and sales from CSV (download
 the templates there for the exact columns), or restore a full ResellFlow backup
-(`.json` or `.zip` with photos). That's also the easiest way to move to a fresh
+(`.json`, or `.zip` with photos, up to 10 GB). That's also the easiest way to move to a fresh
 install: back up on the old one, create your account on the new one, restore.
 Backups made by earlier versions restore too (tested back to August 2026), and settings come across too if the
 new account hasn't changed any yet. See the

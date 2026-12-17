@@ -1,6 +1,6 @@
 {
   "name": "resellflow",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -16,7 +16,6 @@
     "@prisma/client": "5.22.0",
     "@zxing/browser": "0.1.5",
     "@zxing/library": "0.21.3",
-    "adm-zip": "0.6.1",
     "bcryptjs": "2.4.3",
     "clsx": "2.1.1",
     "jose": "5.9.6",
@@ -25,14 +24,17 @@
     "react-dom": "19.2.9",
     "recharts": "2.15.4",
     "sharp": "0.35.5",
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1",
     "zod": "3.23.8"
   },
   "devDependencies": {
-    "@types/adm-zip": "^0.5.8",
     "@types/bcryptjs": "2.4.6",
     "@types/node": "22.20.5",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
+    "@types/yauzl": "3.4.0",
+    "@types/yazl": "3.3.1",
     "autoprefixer": "10.4.20",
     "esbuild": "0.28.2",
     "postcss": "8.5.32",

@@ -7,6 +7,12 @@ Format: one `## <version> — <date>` heading per release (newest first), then
 `- **Title**: description` bullets. The newest heading is the app's version, so
 bump `package.json` to match when you add one.
 
+## 0.8.1 — 2026-12-17
+
+- **Large backups restore**: a backup over 30 MB (roughly 50 or more photos) downloaded fine but couldn't be restored. Backups up to 10 GB now restore, with progress shown while they upload. Backups you already have work too, whatever version made them.
+- **"Not the same product" choices are restored**: products you had marked as not the same on a lot page came back as suggestions after a restore. They now stay dismissed.
+- **Restore tells you about missing photos**: if a photo is missing or damaged in the backup, the result now says how many and which items they belong to, instead of skipping them silently. Messages for unreadable or incomplete files are clearer, and the result stays on screen.
+
 ## 0.8.0 — 2026-12-16
 
 - **Filter by text**: **Inventory → Filters** has a new **Text** filter. Choose **Contains**, **Starts with** or **Does not contain**, then type the text to look for in names, lot names and SKUs. Separate several with commas: "japan, sealed" with **Does not contain** hides items with either one. Works in By item and By product, and together with search and the other filters.

@@ -380,13 +380,22 @@ it's safe to run on a live account. Photos in a `.zip` are only restored for ite
 account, and only if they're photos as ResellFlow saves them (JPEG, at most 1600 px). Anything
 else in the file is skipped.
 
+Backups can be up to **10 GB** (thousands of photos). Large ones show their progress; keep the page
+open until it finishes. If the upload or restore is interrupted, restore the same file again: it only
+adds what's still missing. The server briefly needs free disk space for the backup file as well as
+the photos.
+
+When it's done you'll see how many records and photos were restored. If any photos were missing from
+the backup or damaged, it says how many and on which items. Restoring another `.zip` that has them
+fills them in. A `.json` has no photos, so after a total loss use the `.zip`.
+
 Your **settings** (fee percentages, currency, theme, barcode lookup) come from the backup only if
 you haven't changed any settings on this account yet, for example on a brand-new account. If you
 have, your current settings are kept.
 
 **Moving to a new install:** download a `.zip` backup on the old one, set up the new one and
 create your account, then restore the `.zip` there. Everyone with an account does this for their
-own account (each backup holds one account), and uploads are limited to 30 MB.
+own account (each backup holds one account).
 
 ### CSV export and import
 

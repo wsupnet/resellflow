@@ -9,10 +9,13 @@ import { getMoney } from "@/lib/money";
 import { photoPath } from "@/lib/uploads";
 import { neutralizeFormula } from "@/lib/csv";
 import fs from "fs";
+import path from "path";
+import { Readable } from "stream";
 
 /** Full-fidelity JSON backup of the user's records (everything except photo files,
  *  which live on the uploads volume; photo metadata is included so surviving files
- *  re-link on restore). Pairs with restoreBackup(). */
+ *  re-link on restore). Pairs with lib/restore.ts: a field added
+ *  to the schema must be added to applyRestore() there too. */
 async function fullBackup(userId: string) {
   const [settings, locations, families, products, purchases, items, sales, saleItems, expenses, photos] = await Promise.all([
     prisma.settings.findUnique({ where: { userId } }),
@@ -94,18 +97,25 @@ export async function GET(req: Request) {
 
   // Full backup + photo image files, as a .zip.
   if (type === "backup-zip") {
-    const { default: AdmZip } = await import("adm-zip");
+    const { ZipFile } = await import("yazl");
     const backup = await fullBackup(user.id);
-    const zip = new AdmZip();
-    zip.addFile("backup.json", Buffer.from(JSON.stringify(backup, null, 2)));
+    // Written to the download as it's read, one photo at a time, so the backup
+    // never has to fit in memory. Photos are already compressed JPEGs: just stored.
+    const zip = new ZipFile();
+    const out = zip.outputStream as Readable;
+    // A file failing halfway breaks off the download, rather than passing off an
+    // incomplete backup as a good one.
+    zip.on("error", (e) => out.destroy(e as Error));
+    zip.addBuffer(Buffer.from(JSON.stringify(backup, null, 2)), "backup.json");
     for (const ph of backup.data.photos) {
       for (const thumb of [false, true]) {
         const fp = photoPath(ph.id, thumb);
-        if (fp && fs.existsSync(fp)) zip.addLocalFile(fp);
+        if (fp && fs.existsSync(fp)) zip.addFile(fp, path.basename(fp), { compress: false });
       }
     }
+    zip.end();
     const date = todayYmd(tz);
-    return new Response(new Uint8Array(zip.toBuffer()), {
+    return new Response(Readable.toWeb(out) as ReadableStream, {
       headers: {
         "Content-Type": "application/zip",
         "Content-Disposition": `attachment; filename="resellflow-backup-${date}.zip"`

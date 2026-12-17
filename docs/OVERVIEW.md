@@ -165,7 +165,7 @@ setting's explanation sits in a **?** tooltip beside it:
   server (off until you switch it on)
 - **Locations**: the places you source from
 - **Data**: CSV export of inventory, sales, lots and expenses; CSV import; full backup and restore
-  (including photos)
+  (including photos, up to 10 GB)
 - **Account**: change your password, see every signed-in session (marked **This session** for yours)
   and sign any of them out, or sign out of all devices
 - **What's new**: every update's changes, newest first, as short titles you can click to read more
